@@ -36,9 +36,14 @@ mkdirSync(outDir, { recursive: true });
 const outPath = join(outDir, "entry.txt");
 writeFileSync(outPath, LETTER, "utf8");
 
-// Read it back and verify byte-for-byte what we wrote.
+// Read it back and verify byte-for-byte what we wrote, and that the
+// file is exactly one byte: a trailing newline or a multi-byte
+// character would pass a string check but fail the gate's 1-char rule.
 const written = readFileSync(outPath, "utf8");
 if (written !== LETTER) {
   fail("verification failed: entry.txt does not match the letter");
+}
+if (Buffer.byteLength(written, "utf8") !== 1) {
+  fail(`verification failed: entry.txt is ${Buffer.byteLength(written, "utf8")} bytes, expected 1`);
 }
 console.log(`wrote 1-character entry ${JSON.stringify(LETTER)} to ${outPath}`);
